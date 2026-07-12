@@ -1,0 +1,2683 @@
+# TwistedPear Capability Vocabulary
+# ============================================================================
+# This file is the VOCABULARY: it maps capability names to meanings.
+# It is NOT the directory (names -> peers) and NOT the broker (grants -> apps).
+# No entry below contains instance data (addresses, availability) or authority
+# records. Each entry is a *type* of capability a peer may provide or consume.
+#
+# Schema per [[capability]]:
+#   name              kebab-case, noun-phrase, globally unique
+#   definition        1-2 plain-English sentences; shown verbatim in consent
+#   category          domain grouping (see comment headers)
+#   direction         provide | consume | both
+#   side_effecting    none | reversible | one-shot
+#   probe             safe | dry-run-required | attest-only
+#   data_sensitivity  none | personal | financial | credential | biometric-or-health
+#   min_transport     lora | ble | lan | broadband
+#   related           adjacent / composable capability names
+#   tier              head | tail
+# ============================================================================
+
+
+# ============================================================================
+# CATEGORY: media-capture
+# Reading from input transducers (camera, microphone, scanners).
+# ============================================================================
+
+[[capability]]
+name = "image-capture"
+definition = "Take a single still photo with this device's camera and return the image. The app receives the picture; nothing is taken until you approve."
+category = "media-capture"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["video-capture", "camera-preview-stream", "barcode-scan", "document-scan"]
+tier = "head"
+
+[[capability]]
+name = "camera-preview-stream"
+definition = "Show a live view from this device's camera as a continuous video, without saving it. The app sees what the camera sees for as long as you allow it."
+category = "media-capture"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["image-capture", "video-capture"]
+tier = "head"
+
+[[capability]]
+name = "video-capture"
+definition = "Record a video clip with this device's camera and microphone and return the recording. Nothing is recorded until you approve, and you can stop at any time."
+category = "media-capture"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["image-capture", "audio-capture", "camera-preview-stream"]
+tier = "head"
+
+[[capability]]
+name = "audio-capture"
+definition = "Record sound through this device's microphone and return the audio. Recording only happens while you allow it."
+category = "media-capture"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["video-capture", "audio-stream-live", "speech-to-text"]
+tier = "head"
+
+[[capability]]
+name = "audio-stream-live"
+definition = "Send a continuous live audio feed from this device's microphone, such as for a call or broadcast. The other side hears the microphone in real time while you allow it."
+category = "media-capture"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["audio-capture", "voice-call", "live-audio-broadcast"]
+tier = "head"
+
+[[capability]]
+name = "barcode-scan"
+definition = "Use the camera to read a barcode or QR code and return the code's text. Only the decoded code is shared, not a photo."
+category = "media-capture"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["image-capture", "document-scan", "nfc-tag-read"]
+tier = "head"
+
+[[capability]]
+name = "document-scan"
+definition = "Use the camera to capture a page of a document, straighten and crop it, and return the scanned image. Nothing is captured until you approve."
+category = "media-capture"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["image-capture", "flatbed-scan", "ocr-extract"]
+tier = "tail"
+
+[[capability]]
+name = "flatbed-scan"
+definition = "Scan a physical page or photo on a connected flatbed or sheet-fed scanner and return the digital image. Scanning starts only when you approve."
+category = "media-capture"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["document-scan", "document-print"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: media-output
+# Writing to output transducers (speaker, display, printers).
+# ============================================================================
+
+[[capability]]
+name = "audio-playback"
+definition = "Play a sound or audio clip through this device's speaker. You will hear whatever the app sends to the speaker."
+category = "media-output"
+direction = "provide"
+side_effecting = "reversible"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["text-to-speech", "audio-stream-live", "display-render"]
+tier = "head"
+
+[[capability]]
+name = "display-render"
+definition = "Show images or a visual interface on this device's screen. The app can put content on the display while you allow it."
+category = "media-output"
+direction = "provide"
+side_effecting = "reversible"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["audio-playback", "ui-surface-grant", "external-display-render"]
+tier = "head"
+
+[[capability]]
+name = "external-display-render"
+definition = "Show content on a connected external screen, TV, or projector. The app can put images on that screen while you allow it."
+category = "media-output"
+direction = "provide"
+side_effecting = "reversible"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["display-render", "screen-cast"]
+tier = "tail"
+
+[[capability]]
+name = "screen-cast"
+definition = "Mirror this device's screen to another display or peer. Whatever is on your screen becomes visible to the receiver while you allow it."
+category = "media-output"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["external-display-render", "video-stream-live"]
+tier = "tail"
+
+[[capability]]
+name = "document-print"
+definition = "Print a document on a connected page printer and produce paper output. Paper is consumed and cannot be un-printed, so nothing prints until you approve."
+category = "media-output"
+direction = "provide"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["receipt-print", "flatbed-scan", "label-print"]
+tier = "head"
+
+[[capability]]
+name = "receipt-print"
+definition = "Print a receipt or ticket on a connected thermal receipt printer. Paper is consumed and cannot be un-printed, so nothing prints until you approve."
+category = "media-output"
+direction = "provide"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["document-print", "label-print", "pos-order-submit"]
+tier = "head"
+
+[[capability]]
+name = "label-print"
+definition = "Print a label or barcode sticker on a connected label printer. Label stock is consumed and cannot be un-printed, so nothing prints until you approve."
+category = "media-output"
+direction = "provide"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["receipt-print", "document-print", "inventory-item-write"]
+tier = "tail"
+
+[[capability]]
+name = "haptic-feedback"
+definition = "Make this device vibrate briefly as a physical alert or confirmation. You feel a vibration; no data is shared."
+category = "media-output"
+direction = "provide"
+side_effecting = "reversible"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["notification-post", "audio-playback"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: sensors
+# Reading ambient and motion sensors.
+# ============================================================================
+
+[[capability]]
+name = "location-read-precise"
+definition = "Read this device's precise current location (latitude and longitude) once. The app learns exactly where you are at that moment."
+category = "sensors"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["location-read-coarse", "location-stream", "geofence-subscribe"]
+tier = "head"
+
+[[capability]]
+name = "location-read-coarse"
+definition = "Read this device's approximate location, accurate to roughly a city or neighborhood, once. The app learns your general area but not your exact spot."
+category = "sensors"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["location-read-precise", "location-stream"]
+tier = "head"
+
+[[capability]]
+name = "location-stream"
+definition = "Continuously share this device's location as it moves. The app can follow where you go for as long as you allow it."
+category = "sensors"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["location-read-precise", "geofence-subscribe"]
+tier = "head"
+
+[[capability]]
+name = "geofence-subscribe"
+definition = "Notify the app when this device enters or leaves a defined area. The app learns your crossings of that boundary, not your continuous position."
+category = "sensors"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["location-stream", "notification-post"]
+tier = "tail"
+
+[[capability]]
+name = "motion-sensor-read"
+definition = "Read this device's motion and orientation sensors, such as the accelerometer and gyroscope. The app learns how the device is being moved or held."
+category = "sensors"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "ble"
+related = ["step-count-read", "compass-read"]
+tier = "tail"
+
+[[capability]]
+name = "compass-read"
+definition = "Read the direction this device is pointing from its magnetic compass. The app learns your heading."
+category = "sensors"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["motion-sensor-read", "location-read-precise"]
+tier = "tail"
+
+[[capability]]
+name = "step-count-read"
+definition = "Read the number of steps this device has counted. The app learns your recent step activity."
+category = "sensors"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "biometric-or-health"
+min_transport = "ble"
+related = ["motion-sensor-read", "heart-rate-read"]
+tier = "tail"
+
+[[capability]]
+name = "heart-rate-read"
+definition = "Read a heart-rate measurement from a connected sensor or wearable. The app learns your pulse."
+category = "sensors"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "biometric-or-health"
+min_transport = "ble"
+related = ["step-count-read", "health-record-append"]
+tier = "tail"
+
+[[capability]]
+name = "ambient-light-read"
+definition = "Read the ambient light level measured by this device. The app learns how bright the surroundings are."
+category = "sensors"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["temperature-read", "light-actuate"]
+tier = "tail"
+
+[[capability]]
+name = "temperature-read"
+definition = "Read a temperature measurement from this device or a connected thermometer. The app learns the measured temperature."
+category = "sensors"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["ambient-light-read", "thermostat-read", "humidity-read"]
+tier = "tail"
+
+[[capability]]
+name = "humidity-read"
+definition = "Read a humidity measurement from a connected sensor. The app learns the measured humidity."
+category = "sensors"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["temperature-read", "air-quality-read"]
+tier = "tail"
+
+[[capability]]
+name = "air-quality-read"
+definition = "Read an air-quality measurement, such as particulates or CO2, from a connected sensor. The app learns the measured air quality."
+category = "sensors"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["humidity-read", "temperature-read"]
+tier = "tail"
+
+[[capability]]
+name = "battery-status-read"
+definition = "Read this device's battery level and charging state. The app learns how much power is left."
+category = "sensors"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["device-health-read"]
+tier = "tail"
+
+[[capability]]
+name = "device-health-read"
+definition = "Read this device's overall health indicators, such as storage space, memory pressure, and temperature. The app learns the device's operating condition."
+category = "sensors"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["battery-status-read"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: connectivity
+# Short-range radios, tags, and link-layer facilities.
+# ============================================================================
+
+[[capability]]
+name = "nfc-tag-read"
+definition = "Read the data stored on a nearby NFC tag when you tap it. Only the tag's contents are shared."
+category = "connectivity"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["nfc-tag-write", "barcode-scan", "contactless-payment-tap"]
+tier = "tail"
+
+[[capability]]
+name = "nfc-tag-write"
+definition = "Write data onto a nearby writable NFC tag when you tap it. The tag's stored contents are changed."
+category = "connectivity"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["nfc-tag-read"]
+tier = "tail"
+
+[[capability]]
+name = "ble-peripheral-scan"
+definition = "List nearby Bluetooth devices that are advertising. The app learns which Bluetooth devices are in range."
+category = "connectivity"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "ble"
+related = ["ble-gatt-read", "lan-peer-scan"]
+tier = "tail"
+
+[[capability]]
+name = "ble-gatt-read"
+definition = "Read a data value exposed by a connected Bluetooth device. The app receives that device's reported value."
+category = "connectivity"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["ble-peripheral-scan", "ble-gatt-write"]
+tier = "tail"
+
+[[capability]]
+name = "ble-gatt-write"
+definition = "Send a command or value to a connected Bluetooth device. That device may change state in response."
+category = "connectivity"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["ble-gatt-read", "gpio-write"]
+tier = "tail"
+
+[[capability]]
+name = "lan-peer-scan"
+definition = "List other TwistedPear peers reachable on the local network. The app learns which peers are nearby on your network."
+category = "connectivity"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["ble-peripheral-scan", "capability-advertise", "need-broadcast"]
+tier = "head"
+
+[[capability]]
+name = "lora-radio-send"
+definition = "Send a small message over this device's long-range LoRa radio. The message goes out over the radio to peers in range."
+category = "connectivity"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["mesh-relay", "emergency-broadcast", "lora-radio-receive"]
+tier = "tail"
+
+[[capability]]
+name = "lora-radio-receive"
+definition = "Receive small messages arriving on this device's long-range LoRa radio. The app is given messages the radio picks up."
+category = "connectivity"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["lora-radio-send", "mesh-relay"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: physical-actuation
+# Controlling physical devices: locks, lights, thermostats, GPIO.
+# ============================================================================
+
+[[capability]]
+name = "door-lock-status-read"
+definition = "Read whether a connected door lock is currently locked or unlocked. The app learns the lock's state but cannot change it."
+category = "physical-actuation"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["door-unlock", "door-lock"]
+tier = "tail"
+
+[[capability]]
+name = "door-unlock"
+definition = "Unlock a connected door lock. This physically opens access, so it will not happen until you approve each time."
+category = "physical-actuation"
+direction = "provide"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["door-lock", "door-lock-status-read"]
+tier = "tail"
+
+[[capability]]
+name = "door-lock"
+definition = "Lock a connected door lock. This physically secures the door when you approve."
+category = "physical-actuation"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["door-unlock", "door-lock-status-read"]
+tier = "tail"
+
+[[capability]]
+name = "light-actuate"
+definition = "Turn a connected light on or off or change its brightness. The physical light responds when you approve."
+category = "physical-actuation"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["light-status-read", "thermostat-set"]
+tier = "tail"
+
+[[capability]]
+name = "light-status-read"
+definition = "Read whether a connected light is on or off and its current brightness. The app learns the light's state."
+category = "physical-actuation"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["light-actuate"]
+tier = "tail"
+
+[[capability]]
+name = "thermostat-read"
+definition = "Read a connected thermostat's current and target temperature. The app learns the thermostat settings."
+category = "physical-actuation"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["thermostat-set", "temperature-read"]
+tier = "tail"
+
+[[capability]]
+name = "thermostat-set"
+definition = "Change a connected thermostat's target temperature. The heating or cooling responds when you approve."
+category = "physical-actuation"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["thermostat-read", "light-actuate"]
+tier = "tail"
+
+[[capability]]
+name = "gpio-read"
+definition = "Read the state of an input pin on a connected general-purpose hardware interface. The app learns that pin's value."
+category = "physical-actuation"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["gpio-write", "serial-device-read"]
+tier = "tail"
+
+[[capability]]
+name = "gpio-write"
+definition = "Set the state of an output pin on a connected general-purpose hardware interface. Attached hardware may physically respond when you approve."
+category = "physical-actuation"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["gpio-read", "serial-device-write"]
+tier = "tail"
+
+[[capability]]
+name = "serial-device-read"
+definition = "Read data coming from a connected serial hardware device. The app receives whatever the device sends."
+category = "physical-actuation"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["serial-device-write", "gpio-read"]
+tier = "tail"
+
+[[capability]]
+name = "serial-device-write"
+definition = "Send commands or data to a connected serial hardware device. The device may act on what it receives when you approve."
+category = "physical-actuation"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "ble"
+related = ["serial-device-read", "gpio-write"]
+tier = "tail"
+
+[[capability]]
+name = "card-reader-charge"
+definition = "Charge a payment card presented at a connected card reader for a stated amount. This moves money and cannot be undone automatically, so it will not run until you approve the exact amount."
+category = "physical-actuation"
+direction = "provide"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "financial"
+min_transport = "lan"
+related = ["card-charge", "receipt-print", "contactless-payment-tap"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: storage
+# Local and networked storage, content-addressed blobs.
+# ============================================================================
+
+[[capability]]
+name = "blob-store-read"
+definition = "Fetch a stored file by its content address (a fingerprint of its contents). The app receives exactly the file matching that fingerprint."
+category = "storage"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["blob-store-write", "blob-store-pin", "file-sync-subscribe"]
+tier = "head"
+
+[[capability]]
+name = "blob-store-write"
+definition = "Store a file and return its content address so it can be fetched later. The provider keeps a copy of what you store."
+category = "storage"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["blob-store-read", "blob-store-pin", "backup-write"]
+tier = "head"
+
+[[capability]]
+name = "blob-store-pin"
+definition = "Ask a peer to keep a stored file available and not delete it. The peer commits space to retain that file."
+category = "storage"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["blob-store-write", "blob-store-read"]
+tier = "tail"
+
+[[capability]]
+name = "file-storage-read"
+definition = "Read a specific file that you have granted access to from a peer's file storage. Only the file you pick is shared."
+category = "storage"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["file-storage-write", "file-picker-grant", "file-storage-enumerate"]
+tier = "head"
+
+[[capability]]
+name = "file-storage-write"
+definition = "Save a file into a folder you have granted access to on a peer's storage. A new or updated file appears in that folder."
+category = "storage"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["file-storage-read", "file-storage-delete"]
+tier = "head"
+
+[[capability]]
+name = "file-storage-enumerate"
+definition = "List the names of files in a folder you have granted access to. The app learns what files exist there, not their contents."
+category = "storage"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["file-storage-read", "file-picker-grant"]
+tier = "tail"
+
+[[capability]]
+name = "file-storage-delete"
+definition = "Delete a file from a folder you have granted access to. The file is removed, so it will not happen until you approve."
+category = "storage"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["file-storage-write", "file-storage-read"]
+tier = "tail"
+
+[[capability]]
+name = "nas-volume-mount"
+definition = "Connect to a networked storage volume you have granted access to and read or write files on it. The app can use that shared drive while you allow it."
+category = "storage"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["file-storage-read", "file-storage-write", "backup-write"]
+tier = "tail"
+
+[[capability]]
+name = "removable-media-read"
+definition = "Read files from a connected removable drive, such as a USB stick or SD card, that you have granted access to. Only files on that drive are shared."
+category = "storage"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["removable-media-write", "file-storage-read"]
+tier = "tail"
+
+[[capability]]
+name = "removable-media-write"
+definition = "Write files onto a connected removable drive you have granted access to. New or changed files appear on that drive."
+category = "storage"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["removable-media-read"]
+tier = "tail"
+
+[[capability]]
+name = "backup-write"
+definition = "Send a copy of your data to a peer for safekeeping as a backup. The peer stores your backup until you remove it."
+category = "storage"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["backup-restore", "blob-store-write"]
+tier = "tail"
+
+[[capability]]
+name = "backup-restore"
+definition = "Retrieve a previously stored backup from a peer. The app receives the backed-up data."
+category = "storage"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["backup-write"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: compute
+# Local AI inference, GPU/NPU offload, transformation services.
+# ============================================================================
+
+[[capability]]
+name = "text-generation-infer"
+definition = "Send text to a peer's local language model and receive generated text back. The peer's model sees your prompt and returns a response."
+category = "compute"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["embedding-infer", "speech-to-text", "image-classify-infer"]
+tier = "head"
+
+[[capability]]
+name = "embedding-infer"
+definition = "Send text or data to a peer and receive a numeric vector representing its meaning, used for search and matching. The peer sees your input and returns its embedding."
+category = "compute"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["text-generation-infer", "semantic-search-query"]
+tier = "head"
+
+[[capability]]
+name = "speech-to-text"
+definition = "Send recorded speech to a peer and receive a text transcription. The peer hears the audio and returns the words."
+category = "compute"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["text-to-speech", "audio-capture", "text-generation-infer"]
+tier = "head"
+
+[[capability]]
+name = "text-to-speech"
+definition = "Send text to a peer and receive spoken audio of that text. The peer reads your text and returns synthesized speech."
+category = "compute"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["speech-to-text", "audio-playback"]
+tier = "head"
+
+[[capability]]
+name = "image-classify-infer"
+definition = "Send an image to a peer's vision model and receive labels describing what is in it. The peer sees your image and returns its description."
+category = "compute"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["image-generate-infer", "ocr-extract", "text-generation-infer"]
+tier = "tail"
+
+[[capability]]
+name = "image-generate-infer"
+definition = "Send a text prompt to a peer's image model and receive a generated image. The peer sees your prompt and returns a picture."
+category = "compute"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["image-classify-infer", "text-generation-infer"]
+tier = "tail"
+
+[[capability]]
+name = "ocr-extract"
+definition = "Send an image of text to a peer and receive the recognized text. The peer reads the picture and returns the words in it."
+category = "compute"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["document-scan", "image-classify-infer"]
+tier = "tail"
+
+[[capability]]
+name = "gpu-compute-offload"
+definition = "Send a computing job to a peer's graphics or neural processor and receive the result. The peer runs your job on its hardware and returns the output."
+category = "compute"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["text-generation-infer", "media-transcode"]
+tier = "tail"
+
+[[capability]]
+name = "media-transcode"
+definition = "Send audio or video to a peer to convert into a different format or size and receive the converted file. The peer processes your media and returns the result."
+category = "compute"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["gpu-compute-offload", "video-stream-live"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: messaging
+# Direct, group, and store-and-forward messaging.
+# ============================================================================
+
+[[capability]]
+name = "message-send-direct"
+definition = "Send a text message directly to a specific peer. Your message is delivered to that peer."
+category = "messaging"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["message-receive", "message-store-forward", "group-message-send"]
+tier = "head"
+
+[[capability]]
+name = "message-receive"
+definition = "Receive text messages that peers send to you. The app is given messages addressed to you."
+category = "messaging"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["message-send-direct", "message-store-forward"]
+tier = "head"
+
+[[capability]]
+name = "message-store-forward"
+definition = "Hold a message for a peer who is currently offline and deliver it when they reconnect. You temporarily store someone else's message and pass it along later."
+category = "messaging"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["message-send-direct", "mesh-relay", "emergency-message-relay"]
+tier = "head"
+
+[[capability]]
+name = "group-message-send"
+definition = "Send a text message to a group of peers at once. Your message is delivered to every member of that group."
+category = "messaging"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["message-send-direct", "group-membership-manage"]
+tier = "head"
+
+[[capability]]
+name = "group-membership-manage"
+definition = "Add or remove members of a messaging group you administer. Membership of the group changes when you approve."
+category = "messaging"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["group-message-send"]
+tier = "tail"
+
+[[capability]]
+name = "typing-presence-signal"
+definition = "Share a live signal that you are typing or currently online. Peers in the conversation see your presence while you allow it."
+category = "messaging"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["message-send-direct", "read-receipt-signal"]
+tier = "tail"
+
+[[capability]]
+name = "read-receipt-signal"
+definition = "Tell the sender that you have read their message. The sender learns you have seen it."
+category = "messaging"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["message-receive", "typing-presence-signal"]
+tier = "tail"
+
+[[capability]]
+name = "attachment-send"
+definition = "Send a file such as a photo or document along with a message to a peer. The file is delivered to that peer."
+category = "messaging"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["message-send-direct", "blob-store-write", "file-picker-grant"]
+tier = "head"
+
+
+# ============================================================================
+# CATEGORY: realtime-comms
+# Voice and video calling.
+# ============================================================================
+
+[[capability]]
+name = "voice-call"
+definition = "Start or join a live voice call with a peer using your microphone and speaker. Both sides hear each other while the call is connected."
+category = "realtime-comms"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["video-call", "audio-stream-live", "call-signal"]
+tier = "head"
+
+[[capability]]
+name = "video-call"
+definition = "Start or join a live video call with a peer using your camera, microphone, and screen. Both sides see and hear each other while connected."
+category = "realtime-comms"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "broadband"
+related = ["voice-call", "video-stream-live", "screen-cast"]
+tier = "head"
+
+[[capability]]
+name = "call-signal"
+definition = "Send and receive the setup messages needed to ring a peer and negotiate a call. This exchanges connection details, not audio or video."
+category = "realtime-comms"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["voice-call", "video-call"]
+tier = "tail"
+
+[[capability]]
+name = "call-relay-turn"
+definition = "Relay a peer's call audio and video when they cannot connect directly. You pass their encrypted call traffic through your device."
+category = "realtime-comms"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "broadband"
+related = ["voice-call", "mesh-relay"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: content-distribution
+# Live streaming and swarm content delivery.
+# ============================================================================
+
+[[capability]]
+name = "video-stream-live"
+definition = "Broadcast or receive a live video stream to or from peers. Viewers see the stream in real time while it runs."
+category = "content-distribution"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "broadband"
+related = ["live-audio-broadcast", "swarm-content-fetch", "video-call"]
+tier = "head"
+
+[[capability]]
+name = "live-audio-broadcast"
+definition = "Broadcast or receive a live audio stream to or from peers. Listeners hear the stream in real time while it runs."
+category = "content-distribution"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["video-stream-live", "audio-stream-live"]
+tier = "tail"
+
+[[capability]]
+name = "swarm-content-fetch"
+definition = "Download a piece of shared content in pieces from many peers at once. The app assembles the content from whoever has parts of it."
+category = "content-distribution"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["swarm-content-seed", "blob-store-read"]
+tier = "head"
+
+[[capability]]
+name = "swarm-content-seed"
+definition = "Offer pieces of shared content to other peers who are downloading it. You upload parts of the content to others while you allow it."
+category = "content-distribution"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["swarm-content-fetch", "blob-store-pin"]
+tier = "head"
+
+
+# ============================================================================
+# CATEGORY: sync
+# File sync, collaborative editing, CRDT document replication.
+# ============================================================================
+
+[[capability]]
+name = "file-sync-subscribe"
+definition = "Keep a folder automatically synchronized with a peer, receiving their changes as they happen. Files added or changed by the peer appear in your synced folder."
+category = "sync"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["file-sync-publish", "blob-store-read", "crdt-doc-sync"]
+tier = "head"
+
+[[capability]]
+name = "file-sync-publish"
+definition = "Share your changes to a synced folder so subscribed peers receive them. Your file changes are sent to the peers you sync with."
+category = "sync"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["file-sync-subscribe"]
+tier = "head"
+
+[[capability]]
+name = "crdt-doc-sync"
+definition = "Collaboratively edit a shared document with peers, merging everyone's changes in real time. Your edits are shared and theirs are merged into your copy."
+category = "sync"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["file-sync-subscribe", "crdt-doc-subscribe", "presence-cursor-share"]
+tier = "head"
+
+[[capability]]
+name = "crdt-doc-subscribe"
+definition = "Receive live updates to a shared document without making edits yourself. You see others' changes as they happen but do not contribute."
+category = "sync"
+direction = "consume"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["crdt-doc-sync"]
+tier = "tail"
+
+[[capability]]
+name = "presence-cursor-share"
+definition = "Share your cursor position and selection in a shared document so others can see where you are working. Collaborators see your cursor while you allow it."
+category = "sync"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["crdt-doc-sync", "typing-presence-signal"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: social
+# Feeds, gossip replication, follows, reactions.
+# ============================================================================
+
+[[capability]]
+name = "feed-post-publish"
+definition = "Publish a post to your social feed for followers to receive. Your followers can see what you post."
+category = "social"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["feed-subscribe", "gossip-replicate", "reaction-send"]
+tier = "head"
+
+[[capability]]
+name = "feed-subscribe"
+definition = "Follow another peer's social feed and receive their posts. You see new posts from the peers you follow."
+category = "social"
+direction = "consume"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["feed-post-publish", "gossip-replicate"]
+tier = "head"
+
+[[capability]]
+name = "gossip-replicate"
+definition = "Help spread posts and updates across the network by passing along content you have received from others. You relay others' public posts to further peers."
+category = "social"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["feed-subscribe", "mesh-relay", "message-store-forward"]
+tier = "tail"
+
+[[capability]]
+name = "reaction-send"
+definition = "Send a reaction such as a like to a post or message. The author learns you reacted."
+category = "social"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["feed-post-publish", "comment-post"]
+tier = "tail"
+
+[[capability]]
+name = "comment-post"
+definition = "Post a comment in reply to a shared post. Others viewing that post can see your comment."
+category = "social"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["feed-post-publish", "reaction-send"]
+tier = "tail"
+
+[[capability]]
+name = "profile-publish"
+definition = "Publish your public profile information, such as a display name and picture, for peers to see. The details you choose become visible to peers."
+category = "social"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["profile-read", "identity-present"]
+tier = "tail"
+
+[[capability]]
+name = "profile-read"
+definition = "Read another peer's published public profile. You see the profile details they have chosen to share."
+category = "social"
+direction = "consume"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["profile-publish"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: payments
+# Value transfer, charges, invoicing.
+# ============================================================================
+
+[[capability]]
+name = "card-charge"
+definition = "Charge a saved or entered payment card for a specific amount. This moves money and cannot be undone automatically, so it will not run until you approve the exact amount."
+category = "payments"
+direction = "both"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "financial"
+min_transport = "broadband"
+related = ["card-reader-charge", "payment-refund", "invoice-issue"]
+tier = "head"
+
+[[capability]]
+name = "peer-value-transfer"
+definition = "Send a payment or token of value directly to another peer. Value leaves your account and cannot be undone, so it will not send until you approve the amount and recipient."
+category = "payments"
+direction = "both"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "financial"
+min_transport = "lora"
+related = ["payment-request", "card-charge", "wallet-balance-read"]
+tier = "head"
+
+[[capability]]
+name = "payment-request"
+definition = "Ask another peer to send you a payment of a stated amount. They receive a request but no money moves until they approve it."
+category = "payments"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "financial"
+min_transport = "lora"
+related = ["peer-value-transfer", "invoice-issue"]
+tier = "head"
+
+[[capability]]
+name = "payment-refund"
+definition = "Return money from a completed payment back to the payer. This moves money and cannot be undone automatically, so it will not run until you approve the amount."
+category = "payments"
+direction = "both"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "financial"
+min_transport = "broadband"
+related = ["card-charge", "peer-value-transfer"]
+tier = "tail"
+
+[[capability]]
+name = "wallet-balance-read"
+definition = "Read the current balance of your payment wallet or account. The app learns how much you have."
+category = "payments"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "financial"
+min_transport = "lora"
+related = ["peer-value-transfer", "transaction-history-read"]
+tier = "tail"
+
+[[capability]]
+name = "transaction-history-read"
+definition = "Read your past payment transactions. The app learns your payment history and amounts."
+category = "payments"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "financial"
+min_transport = "lan"
+related = ["wallet-balance-read", "invoice-issue"]
+tier = "tail"
+
+[[capability]]
+name = "contactless-payment-tap"
+definition = "Present your device to a payment terminal to pay by tapping. This authorizes a payment and cannot be undone, so it will not run until you approve."
+category = "payments"
+direction = "provide"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "financial"
+min_transport = "ble"
+related = ["card-charge", "nfc-tag-read"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: identity
+# Identity, signing, verifiable credentials.
+# ============================================================================
+
+[[capability]]
+name = "identity-present"
+definition = "Prove which identity you are to a peer by presenting your public identity. The peer learns your verified identity, not your private keys."
+category = "identity"
+direction = "both"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "credential"
+min_transport = "lora"
+related = ["identity-verify", "credential-present", "signature-produce"]
+tier = "head"
+
+[[capability]]
+name = "identity-verify"
+definition = "Check that a peer's presented identity is authentic. The app confirms whether the identity is genuine."
+category = "identity"
+direction = "consume"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "credential"
+min_transport = "lora"
+related = ["identity-present", "attestation-verify"]
+tier = "head"
+
+[[capability]]
+name = "signature-produce"
+definition = "Sign a piece of data with your private key so others can confirm it came from you. The signed result proves your authorship without revealing your key."
+category = "identity"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "credential"
+min_transport = "lora"
+related = ["signature-verify", "identity-present"]
+tier = "head"
+
+[[capability]]
+name = "signature-verify"
+definition = "Check that a signature on some data was produced by a claimed signer. The app confirms whether the signature is valid."
+category = "identity"
+direction = "consume"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "credential"
+min_transport = "lora"
+related = ["signature-produce", "identity-verify"]
+tier = "head"
+
+[[capability]]
+name = "credential-issue"
+definition = "Issue a signed digital credential to a peer, such as a membership or certification. The recipient receives a credential vouched for by you."
+category = "identity"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "credential"
+min_transport = "lora"
+related = ["credential-present", "credential-verify"]
+tier = "tail"
+
+[[capability]]
+name = "credential-present"
+definition = "Show a digital credential you hold to a peer to prove a claim about yourself. The peer sees only the credential you choose to present."
+category = "identity"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "credential"
+min_transport = "lora"
+related = ["credential-issue", "credential-verify", "identity-present"]
+tier = "head"
+
+[[capability]]
+name = "credential-verify"
+definition = "Check that a credential a peer presents is authentic and unexpired. The app confirms whether the credential is valid."
+category = "identity"
+direction = "consume"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "credential"
+min_transport = "lora"
+related = ["credential-present", "credential-issue"]
+tier = "tail"
+
+[[capability]]
+name = "selective-disclosure-present"
+definition = "Prove a single fact from a credential, such as being over eighteen, without revealing the rest. The peer learns only the one fact you disclose."
+category = "identity"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "credential"
+min_transport = "lora"
+related = ["credential-present", "credential-verify"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: gaming
+# Multiplayer game state.
+# ============================================================================
+
+[[capability]]
+name = "game-state-sync"
+definition = "Share and receive live game state with other players in a multiplayer session. Your moves are shared and theirs are applied to your game."
+category = "gaming"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["game-match-host", "game-input-relay"]
+tier = "head"
+
+[[capability]]
+name = "game-match-host"
+definition = "Host a multiplayer game session that other players can join. You coordinate the shared game for the players who join."
+category = "gaming"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["game-state-sync", "game-input-relay"]
+tier = "tail"
+
+[[capability]]
+name = "game-input-relay"
+definition = "Pass along another player's game inputs when they cannot connect directly. You relay their moves to the rest of the session."
+category = "gaming"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["game-state-sync", "mesh-relay"]
+tier = "tail"
+
+[[capability]]
+name = "leaderboard-submit"
+definition = "Submit a game score to a shared leaderboard. Your score becomes visible to others on that leaderboard."
+category = "gaming"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["game-state-sync", "leaderboard-read"]
+tier = "tail"
+
+[[capability]]
+name = "leaderboard-read"
+definition = "Read the scores on a shared leaderboard. The app sees the posted scores."
+category = "gaming"
+direction = "consume"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["leaderboard-submit"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: search-index
+# Search and content indexing.
+# ============================================================================
+
+[[capability]]
+name = "semantic-search-query"
+definition = "Search a peer's indexed content by meaning and receive matching results. The peer sees your query and returns items that match."
+category = "search-index"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["keyword-search-query", "embedding-infer", "index-publish"]
+tier = "head"
+
+[[capability]]
+name = "keyword-search-query"
+definition = "Search a peer's indexed content by keywords and receive matching results. The peer sees your search terms and returns matches."
+category = "search-index"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["semantic-search-query", "index-publish"]
+tier = "head"
+
+[[capability]]
+name = "index-publish"
+definition = "Offer a searchable index of your content so peers can search it. Peers can find items you have chosen to make searchable."
+category = "search-index"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["semantic-search-query", "keyword-search-query"]
+tier = "tail"
+
+[[capability]]
+name = "index-crawl-subscribe"
+definition = "Receive updates to a peer's index as their content changes, keeping your search results current. New and changed items are pushed to you."
+category = "search-index"
+direction = "consume"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["index-publish", "semantic-search-query"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: app-distribution
+# Package and mini-app distribution and installation.
+# ============================================================================
+
+[[capability]]
+name = "app-package-fetch"
+definition = "Download a mini-app package from a peer. You receive the app's files but nothing is installed yet."
+category = "app-distribution"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["app-package-publish", "app-install", "app-signature-verify"]
+tier = "head"
+
+[[capability]]
+name = "app-package-publish"
+definition = "Offer a mini-app package for other peers to download. Peers can fetch the app you publish."
+category = "app-distribution"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["app-package-fetch", "app-update-publish"]
+tier = "tail"
+
+[[capability]]
+name = "app-install"
+definition = "Install a downloaded mini-app into the host so it can run. The app is added and will not be installed until you approve."
+category = "app-distribution"
+direction = "consume"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["app-package-fetch", "app-signature-verify", "app-uninstall"]
+tier = "head"
+
+[[capability]]
+name = "app-uninstall"
+definition = "Remove an installed mini-app from the host. The app and its access are removed when you approve."
+category = "app-distribution"
+direction = "consume"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["app-install"]
+tier = "tail"
+
+[[capability]]
+name = "app-update-publish"
+definition = "Offer an updated version of a mini-app for peers who already have it. Peers can fetch the newer version you publish."
+category = "app-distribution"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["app-package-publish", "app-install"]
+tier = "tail"
+
+[[capability]]
+name = "app-signature-verify"
+definition = "Check that a mini-app package was signed by its stated publisher and has not been tampered with. The app confirms whether the package is authentic."
+category = "app-distribution"
+direction = "consume"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["app-package-fetch", "signature-verify"]
+tier = "head"
+
+
+# ============================================================================
+# CATEGORY: geo-services
+# Maps, routing, traffic.
+# ============================================================================
+
+[[capability]]
+name = "map-tile-fetch"
+definition = "Fetch map imagery for an area from a peer. The app receives map tiles for the requested location."
+category = "geo-services"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["route-compute", "traffic-read", "poi-search"]
+tier = "tail"
+
+[[capability]]
+name = "route-compute"
+definition = "Compute a route between two places using a peer's map data. The peer sees your start and destination and returns directions."
+category = "geo-services"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["map-tile-fetch", "traffic-read"]
+tier = "tail"
+
+[[capability]]
+name = "traffic-read"
+definition = "Read current traffic conditions for an area from a peer. The app learns reported traffic for that area."
+category = "geo-services"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["route-compute", "map-tile-fetch"]
+tier = "tail"
+
+[[capability]]
+name = "poi-search"
+definition = "Search for nearby places such as shops or landmarks using a peer's map data. The peer sees your query area and returns matching places."
+category = "geo-services"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["map-tile-fetch", "route-compute"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: mesh-emergency
+# Mesh relay and emergency messaging.
+# ============================================================================
+
+[[capability]]
+name = "mesh-relay"
+definition = "Forward other peers' traffic along the mesh so it reaches destinations out of direct range. You pass along others' messages without reading their contents."
+category = "mesh-emergency"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["message-store-forward", "emergency-message-relay", "lora-radio-send"]
+tier = "head"
+
+[[capability]]
+name = "emergency-broadcast"
+definition = "Send an emergency alert to all peers in range at once. Everyone nearby receives your alert, so it will not send until you approve."
+category = "mesh-emergency"
+direction = "both"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["emergency-message-relay", "mesh-relay"]
+tier = "head"
+
+[[capability]]
+name = "emergency-message-relay"
+definition = "Prioritize and forward emergency messages across the mesh ahead of ordinary traffic. You carry others' emergency messages toward help."
+category = "mesh-emergency"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["emergency-broadcast", "mesh-relay"]
+tier = "tail"
+
+[[capability]]
+name = "presence-beacon"
+definition = "Broadcast a periodic signal announcing that you are present and reachable. Peers in range learn you are nearby."
+category = "mesh-emergency"
+direction = "provide"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["mesh-relay", "lan-peer-scan"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: vertical-commerce
+# Point-of-sale, inventory, invoicing.
+# ============================================================================
+
+[[capability]]
+name = "pos-order-submit"
+definition = "Submit a point-of-sale order for fulfillment. The order is placed and typically triggers a charge, so it will not submit until you approve."
+category = "vertical-commerce"
+direction = "both"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "financial"
+min_transport = "lan"
+related = ["pos-order-quote", "card-charge", "receipt-print", "inventory-item-read"]
+tier = "tail"
+
+[[capability]]
+name = "pos-order-quote"
+definition = "Calculate the price and taxes for a proposed order without placing it. You see the total; nothing is charged."
+category = "vertical-commerce"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "financial"
+min_transport = "lan"
+related = ["pos-order-submit", "inventory-item-read"]
+tier = "tail"
+
+[[capability]]
+name = "inventory-item-read"
+definition = "Read stock levels and details for inventory items from a peer. The app learns quantities and item information."
+category = "vertical-commerce"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["inventory-item-write", "pos-order-quote"]
+tier = "tail"
+
+[[capability]]
+name = "inventory-item-write"
+definition = "Update stock levels or item details in inventory. Recorded quantities change when you approve."
+category = "vertical-commerce"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["inventory-item-read", "label-print"]
+tier = "tail"
+
+[[capability]]
+name = "invoice-issue"
+definition = "Create and send an invoice to a customer for a stated amount. The customer receives a bill; no money moves until they pay it."
+category = "vertical-commerce"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "financial"
+min_transport = "lora"
+related = ["payment-request", "invoice-status-read", "customer-record-read"]
+tier = "tail"
+
+[[capability]]
+name = "invoice-status-read"
+definition = "Read whether an invoice has been paid, is pending, or is overdue. The app learns the invoice's payment status."
+category = "vertical-commerce"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "financial"
+min_transport = "lora"
+related = ["invoice-issue"]
+tier = "tail"
+
+[[capability]]
+name = "customer-record-read"
+definition = "Read a stored customer's contact and account details that you have access to. The app learns that customer's information."
+category = "vertical-commerce"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["customer-record-write", "contacts-read-one"]
+tier = "tail"
+
+[[capability]]
+name = "customer-record-write"
+definition = "Add or update a customer's stored details. The customer record changes when you approve."
+category = "vertical-commerce"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["customer-record-read"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: vertical-scheduling
+# Appointments, availability, reservations, dispatch.
+# ============================================================================
+
+[[capability]]
+name = "availability-read"
+definition = "Read a peer's published free and busy times. The app learns when they are available, not the details of their events."
+category = "vertical-scheduling"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["availability-attest", "appointment-book"]
+tier = "tail"
+
+[[capability]]
+name = "availability-attest"
+definition = "Publish a signed statement of your available times that others can trust. Peers can verify the availability you have vouched for."
+category = "vertical-scheduling"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["availability-read", "appointment-book"]
+tier = "tail"
+
+[[capability]]
+name = "appointment-book"
+definition = "Book an appointment in an available time slot with a peer. The slot is reserved and the peer is notified when you approve."
+category = "vertical-scheduling"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["availability-read", "appointment-cancel"]
+tier = "tail"
+
+[[capability]]
+name = "appointment-cancel"
+definition = "Cancel a previously booked appointment. The slot is freed and the peer is notified when you approve."
+category = "vertical-scheduling"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["appointment-book"]
+tier = "tail"
+
+[[capability]]
+name = "reservation-hold"
+definition = "Place a temporary hold on a resource such as a table or room. The resource is held for you for a limited time when you approve."
+category = "vertical-scheduling"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["reservation-confirm", "appointment-book"]
+tier = "tail"
+
+[[capability]]
+name = "reservation-confirm"
+definition = "Confirm a held reservation, committing to it. The reservation becomes firm and may incur a charge, so it will not confirm until you approve."
+category = "vertical-scheduling"
+direction = "both"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "financial"
+min_transport = "lora"
+related = ["reservation-hold", "card-charge"]
+tier = "tail"
+
+[[capability]]
+name = "dispatch-job-assign"
+definition = "Assign a field-service job to a worker. The worker is notified and the job is committed to them when you approve."
+category = "vertical-scheduling"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["dispatch-job-status-read", "location-stream"]
+tier = "tail"
+
+[[capability]]
+name = "dispatch-job-status-read"
+definition = "Read the current status of a field-service job, such as assigned, en route, or done. The app learns the job's progress."
+category = "vertical-scheduling"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["dispatch-job-assign"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: vertical-health
+# Patient-held medical records.
+# ============================================================================
+
+[[capability]]
+name = "health-record-append"
+definition = "Add a new entry to your patient-held medical record, such as a reading or note. Your record grows by the entry you add."
+category = "vertical-health"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "biometric-or-health"
+min_transport = "lora"
+related = ["health-record-present", "health-record-attest", "heart-rate-read"]
+tier = "tail"
+
+[[capability]]
+name = "health-record-attest"
+definition = "Have a clinician sign an entry in your medical record to vouch that it is accurate. The entry gains a trusted signature."
+category = "vertical-health"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "biometric-or-health"
+min_transport = "lora"
+related = ["health-record-append", "credential-issue"]
+tier = "tail"
+
+[[capability]]
+name = "health-record-present"
+definition = "Show part of your medical record to a peer such as a doctor. Only the entries you choose are shared."
+category = "vertical-health"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "biometric-or-health"
+min_transport = "lora"
+related = ["health-record-append", "selective-disclosure-present"]
+tier = "tail"
+
+[[capability]]
+name = "health-record-verify"
+definition = "Check that entries in a presented medical record carry valid clinician signatures. The app confirms whether the record entries are authentic."
+category = "vertical-health"
+direction = "consume"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "biometric-or-health"
+min_transport = "lora"
+related = ["health-record-present", "credential-verify"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: platform-pickers
+# Powerbox-style single-item grants brokered by the host.
+# ============================================================================
+
+[[capability]]
+name = "contacts-read-one"
+definition = "Read one contact that you pick from your address book. Only the single contact you choose is shared; the rest stay private."
+category = "platform-pickers"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["contacts-enumerate", "contact-picker-grant"]
+tier = "head"
+
+[[capability]]
+name = "contacts-enumerate"
+definition = "Read all of the contacts in your address book. The app receives your entire contact list."
+category = "platform-pickers"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["contacts-read-one"]
+tier = "head"
+
+[[capability]]
+name = "contact-picker-grant"
+definition = "Open the host's contact picker so you can hand one chosen contact to the app. The app receives only the contact you select."
+category = "platform-pickers"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["contacts-read-one", "file-picker-grant", "photo-picker-grant"]
+tier = "head"
+
+[[capability]]
+name = "file-picker-grant"
+definition = "Open the host's file picker so you can hand one chosen file to the app. The app receives only the file you select."
+category = "platform-pickers"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["photo-picker-grant", "contact-picker-grant", "file-storage-read"]
+tier = "head"
+
+[[capability]]
+name = "photo-picker-grant"
+definition = "Open the host's photo picker so you can hand one chosen photo to the app. The app receives only the photo you select."
+category = "platform-pickers"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["file-picker-grant", "image-capture", "photos-enumerate"]
+tier = "head"
+
+[[capability]]
+name = "photos-enumerate"
+definition = "Read all of the photos in your photo library. The app receives your entire photo collection."
+category = "platform-pickers"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["photo-picker-grant"]
+tier = "tail"
+
+[[capability]]
+name = "calendar-event-pick"
+definition = "Open the host's calendar picker so you can hand one chosen event to the app. The app receives only the event you select."
+category = "platform-pickers"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["calendar-enumerate", "appointment-book"]
+tier = "tail"
+
+[[capability]]
+name = "calendar-enumerate"
+definition = "Read all of the events in your calendar. The app receives your full schedule and event details."
+category = "platform-pickers"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["calendar-event-pick", "availability-read"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: platform-host
+# Host-brokered UI, notifications, channels, and system surfaces.
+# ============================================================================
+
+[[capability]]
+name = "ui-surface-grant"
+definition = "Give a mini-app a region of the screen to draw its interface in. The app can show its own interface in that area while you use it."
+category = "platform-host"
+direction = "provide"
+side_effecting = "reversible"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["display-render", "notification-post"]
+tier = "head"
+
+[[capability]]
+name = "notification-post"
+definition = "Show a notification to you from a mini-app. You see an alert the app has sent."
+category = "platform-host"
+direction = "provide"
+side_effecting = "reversible"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["notification-subscribe", "haptic-feedback"]
+tier = "head"
+
+[[capability]]
+name = "notification-subscribe"
+definition = "Let a mini-app receive notification events you have allowed, such as delivery confirmations. The app is informed of those events."
+category = "platform-host"
+direction = "consume"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["notification-post"]
+tier = "tail"
+
+[[capability]]
+name = "interapp-channel-open"
+definition = "Open a direct message channel between two mini-apps on this host so they can exchange data. The two apps can pass data to each other while you allow it."
+category = "platform-host"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["interapp-message-send", "capability-delegate"]
+tier = "head"
+
+[[capability]]
+name = "interapp-message-send"
+definition = "Send a message from one mini-app to another over an open inter-app channel. The receiving app is given your message."
+category = "platform-host"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["interapp-channel-open"]
+tier = "tail"
+
+[[capability]]
+name = "clipboard-read"
+definition = "Read the current contents of the host clipboard. The app sees whatever you last copied."
+category = "platform-host"
+direction = "provide"
+side_effecting = "none"
+probe = "attest-only"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["clipboard-write"]
+tier = "tail"
+
+[[capability]]
+name = "clipboard-write"
+definition = "Place content onto the host clipboard so you can paste it. Your clipboard is replaced with what the app writes."
+category = "platform-host"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["clipboard-read"]
+tier = "tail"
+
+[[capability]]
+name = "background-run-grant"
+definition = "Allow a mini-app to keep running in the background when you are not looking at it. The app can continue its work while not on screen."
+category = "platform-host"
+direction = "provide"
+side_effecting = "reversible"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["ui-surface-grant", "notification-post"]
+tier = "tail"
+
+[[capability]]
+name = "wake-schedule-grant"
+definition = "Allow a mini-app to wake at scheduled times to do work, such as syncing. The app runs briefly at the times you allow."
+category = "platform-host"
+direction = "provide"
+side_effecting = "reversible"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["background-run-grant", "file-sync-subscribe"]
+tier = "tail"
+
+
+# ============================================================================
+# CATEGORY: platform-broker
+# Core broker functions: advertisement, discovery, probing, attestation,
+# delegation, egress logging, identity derivation, registry.
+# ============================================================================
+
+[[capability]]
+name = "capability-advertise"
+definition = "Announce to other peers which capabilities you offer, using a structured description they can match against. Peers can discover what you provide."
+category = "platform-broker"
+direction = "provide"
+side_effecting = "reversible"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["need-broadcast", "capability-discover", "lan-peer-scan"]
+tier = "head"
+
+[[capability]]
+name = "need-broadcast"
+definition = "Announce to peers a capability you are looking for so providers can respond. Peers learn what you are seeking."
+category = "platform-broker"
+direction = "consume"
+side_effecting = "reversible"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["capability-advertise", "capability-discover"]
+tier = "head"
+
+[[capability]]
+name = "capability-discover"
+definition = "Search the descriptions peers have advertised to find ones that match what you need. The app learns which peers might provide a capability."
+category = "platform-broker"
+direction = "consume"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["capability-advertise", "need-broadcast", "capability-probe"]
+tier = "head"
+
+[[capability]]
+name = "capability-probe"
+definition = "Test whether an advertised capability actually works by trying it in a safe way. The provider is contacted to confirm the capability is real."
+category = "platform-broker"
+direction = "consume"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["capability-discover", "dry-run-execute", "attestation-verify"]
+tier = "head"
+
+[[capability]]
+name = "dry-run-execute"
+definition = "Run a capability in a rehearsal mode that reports what would happen without causing the real effect. You see the intended result without it actually taking place."
+category = "platform-broker"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["capability-probe", "pos-order-quote"]
+tier = "head"
+
+[[capability]]
+name = "attestation-verify"
+definition = "Check a signed attestation that a peer or its environment meets stated conditions. The app confirms whether the attestation is genuine and trustworthy."
+category = "platform-broker"
+direction = "consume"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "credential"
+min_transport = "lora"
+related = ["attestation-produce", "capability-probe", "identity-verify"]
+tier = "head"
+
+[[capability]]
+name = "attestation-produce"
+definition = "Produce a signed attestation vouching that you or your environment meets stated conditions. Peers can verify the claim you attest to."
+category = "platform-broker"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "credential"
+min_transport = "lora"
+related = ["attestation-verify"]
+tier = "tail"
+
+[[capability]]
+name = "capability-delegate"
+definition = "Pass a capability you have been granted to another app or peer, so they can use it on your behalf. Your access is extended to them until you revoke it."
+category = "platform-broker"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "credential"
+min_transport = "lora"
+related = ["capability-revoke", "interapp-channel-open"]
+tier = "head"
+
+[[capability]]
+name = "capability-revoke"
+definition = "Withdraw a capability you previously delegated so it can no longer be used. The recipient's access ends when you approve."
+category = "platform-broker"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "credential"
+min_transport = "lora"
+related = ["capability-delegate"]
+tier = "head"
+
+[[capability]]
+name = "egress-log-read"
+definition = "Read the host's log of what data mini-apps have sent out and to whom. The app learns the record of outbound activity you allow it to see."
+category = "platform-broker"
+direction = "consume"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["egress-log-subscribe", "capability-revoke"]
+tier = "tail"
+
+[[capability]]
+name = "egress-log-subscribe"
+definition = "Receive live entries of the host's outbound-data log as they occur. The app is notified each time data leaves, for what you allow it to see."
+category = "platform-broker"
+direction = "consume"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["egress-log-read"]
+tier = "tail"
+
+[[capability]]
+name = "identity-derive-pairwise"
+definition = "Create a unique per-peer identity key so different peers cannot link your activity across them. A fresh unlinkable identity is made for one relationship."
+category = "platform-broker"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "credential"
+min_transport = "lora"
+related = ["identity-present", "signature-produce"]
+tier = "tail"
+
+[[capability]]
+name = "registry-fetch"
+definition = "Download the shared registry of common capability names and meanings. The app receives the current published vocabulary."
+category = "platform-broker"
+direction = "consume"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["registry-update-submit", "capability-discover"]
+tier = "head"
+
+[[capability]]
+name = "registry-update-submit"
+definition = "Propose an addition or change to the shared capability registry. Your proposal is submitted for the registry's review process."
+category = "platform-broker"
+direction = "provide"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["registry-fetch"]
+tier = "tail"
+
+[[capability]]
+name = "grant-request-prompt"
+definition = "Ask the host to show you a consent dialog requesting a capability for a mini-app. You are shown a request and nothing is granted until you approve."
+category = "platform-broker"
+direction = "consume"
+side_effecting = "reversible"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lan"
+related = ["capability-delegate", "capability-discover"]
+tier = "head"
+
+
+# ============================================================================
+# CATEGORY: gateways
+# Bridges from the P2P network to non-P2P systems.
+# ============================================================================
+
+[[capability]]
+name = "http-gateway-fetch"
+definition = "Fetch a web address through a peer that bridges to the internet. The peer retrieves the page or data and returns it to you, and learns what you requested."
+category = "gateways"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["http-gateway-submit", "dns-resolve"]
+tier = "head"
+
+[[capability]]
+name = "http-gateway-submit"
+definition = "Send data to a web service through a peer that bridges to the internet. The peer forwards your request to the outside service, which may act on it, so it will not send until you approve."
+category = "gateways"
+direction = "both"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lan"
+related = ["http-gateway-fetch"]
+tier = "tail"
+
+[[capability]]
+name = "email-gateway-send"
+definition = "Send an email to an outside address through a peer that bridges to email. The message is delivered by email and cannot be recalled, so it will not send until you approve."
+category = "gateways"
+direction = "both"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["email-gateway-receive", "sms-gateway-send"]
+tier = "tail"
+
+[[capability]]
+name = "email-gateway-receive"
+definition = "Receive emails from an outside mailbox through a peer that bridges to email. The app is given messages arriving in that mailbox."
+category = "gateways"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["email-gateway-send"]
+tier = "tail"
+
+[[capability]]
+name = "sms-gateway-send"
+definition = "Send a text message to a phone number through a peer that bridges to the cellular network. The message is delivered as an SMS and cannot be recalled, so it will not send until you approve."
+category = "gateways"
+direction = "both"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["sms-gateway-receive", "email-gateway-send", "pstn-call-place"]
+tier = "tail"
+
+[[capability]]
+name = "sms-gateway-receive"
+definition = "Receive text messages sent to a phone number through a peer that bridges to the cellular network. The app is given SMS messages arriving at that number."
+category = "gateways"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["sms-gateway-send"]
+tier = "tail"
+
+[[capability]]
+name = "pstn-call-place"
+definition = "Place a phone call to a regular phone number through a peer that bridges to the telephone network. A real call is dialed and may incur charges, so it will not place until you approve."
+category = "gateways"
+direction = "both"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "broadband"
+related = ["pstn-call-receive", "voice-call", "sms-gateway-send"]
+tier = "tail"
+
+[[capability]]
+name = "pstn-call-receive"
+definition = "Receive phone calls to a bridged phone number through a peer that connects to the telephone network. The app is connected to callers dialing that number."
+category = "gateways"
+direction = "both"
+side_effecting = "reversible"
+probe = "dry-run-required"
+data_sensitivity = "personal"
+min_transport = "broadband"
+related = ["pstn-call-place"]
+tier = "tail"
+
+[[capability]]
+name = "blockchain-read"
+definition = "Read data from a public blockchain through a peer that bridges to it. The app receives the requested on-chain information."
+category = "gateways"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "financial"
+min_transport = "lan"
+related = ["blockchain-submit", "wallet-balance-read"]
+tier = "tail"
+
+[[capability]]
+name = "blockchain-submit"
+definition = "Submit a transaction to a public blockchain through a peer that bridges to it. The transaction is broadcast and cannot be undone, so it will not submit until you approve."
+category = "gateways"
+direction = "both"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "financial"
+min_transport = "lan"
+related = ["blockchain-read", "peer-value-transfer"]
+tier = "tail"
+
+[[capability]]
+name = "fiat-processor-charge"
+definition = "Charge a payment through an outside card processor via a peer that bridges to it. Real money moves and cannot be undone automatically, so it will not run until you approve the amount."
+category = "gateways"
+direction = "both"
+side_effecting = "one-shot"
+probe = "dry-run-required"
+data_sensitivity = "financial"
+min_transport = "broadband"
+related = ["card-charge", "payment-refund"]
+tier = "tail"
+
+[[capability]]
+name = "dns-resolve"
+definition = "Look up the network address for a domain name through a peer that bridges to the internet's naming system. The app receives the resolved address."
+category = "gateways"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "personal"
+min_transport = "lora"
+related = ["http-gateway-fetch"]
+tier = "tail"
+
+[[capability]]
+name = "time-source-read"
+definition = "Read an authoritative current time from a trusted time source through a peer. The app receives an accurate timestamp."
+category = "gateways"
+direction = "both"
+side_effecting = "none"
+probe = "safe"
+data_sensitivity = "none"
+min_transport = "lora"
+related = ["attestation-verify"]
+tier = "tail"
+
+
+# ============================================================================
+# COVERAGE REPORT
+# ============================================================================
+#
+# Total entries: 202  (head: 72, tail: 130)
+#
+# Entries per category:
+#   platform-broker ........ 15   (advertise, need, discover, probe, dry-run,
+#                                   attest x2, delegate, revoke, egress x2,
+#                                   pairwise identity, registry x2, grant prompt)
+#   sensors ................ 14
+#   gateways ............... 13
+#   physical-actuation ..... 12
+#   storage ................ 12
+#   compute ................. 9
+#   platform-host ........... 9
+#   connectivity ............ 8
+#   identity ................ 8
+#   media-capture ........... 8
+#   media-output ............ 8
+#   messaging ............... 8
+#   platform-pickers ........ 8
+#   vertical-commerce ....... 8
+#   vertical-scheduling ..... 8
+#   payments ................ 7
+#   social .................. 7
+#   app-distribution ........ 6
+#   gaming .................. 5
+#   sync .................... 5
+#   content-distribution .... 4
+#   geo-services ............ 4
+#   mesh-emergency .......... 4
+#   realtime-comms .......... 4
+#   search-index ............ 4
+#   vertical-health ......... 4
+#
+# INVARIANTS VERIFIED (programmatically, via tomli parse):
+#   - All 202 names unique; kebab-case noun-phrases.
+#   - Every enum value legal for direction / side_effecting / probe /
+#     data_sensitivity / min_transport.
+#   - Every `one-shot` entry has probe in {dry-run-required, attest-only}:
+#     card-charge, card-reader-charge, peer-value-transfer, payment-refund,
+#     contactless-payment-tap, door-unlock, document-print, receipt-print,
+#     label-print, pos-order-submit, reservation-confirm, emergency-broadcast,
+#     http-gateway-submit, email-gateway-send, sms-gateway-send, pstn-call-place,
+#     blockchain-submit, fiat-processor-charge. (18, zero violations.)
+#   - No dangling `related` references.
+#   - Sentence test ("vocabulary maps names to meanings; directory maps names
+#     to peers; broker maps grants to apps") holds for every entry: each row is
+#     a type, not an instance, peer, address, or grant record.
+#
+# SWEEP 5 RE-RUN (verb x noun) — additions made on second pass:
+#   - Split read vs write vs enumerate vs delete throughout storage,
+#     physical-actuation, sensors, contacts/photos/calendar.
+#   - Added enumerate/subscribe verbs: file-storage-enumerate,
+#     index-crawl-subscribe, egress-log-subscribe, notification-subscribe,
+#     crdt-doc-subscribe, geofence-subscribe.
+#   - Added delegate/revoke pair (capability-delegate / capability-revoke) to
+#     cover the delegate verb the other sweeps implied but did not name.
+#   - Split present vs verify vs issue across identity, credentials, health.
+#
+# AREAS JUDGED UNDER-ENUMERATED (deliberate, with rationale):
+#   - geo-services (4): maps/routing/traffic largely compose out of
+#     http-gateway-fetch + blob-store-read + compute; only distinct consent
+#     surfaces were kept first-class. Could expand to geocoding, isochrones,
+#     elevation once a maps mini-app class matures.
+#   - vertical-health (4): kept to the patient-held append/attest/present/verify
+#     core. A real EHR vertical would add prescription, referral, lab-order and
+#     consent-directive capabilities; left to tail free-text until the vertical
+#     is real, since premature narrow health grants risk mismatch with
+#     regulatory consent language.
+#   - sync (5): CRDT primitives are broad; production would likely split by
+#     document class once consent language for each diverges. Not split yet
+#     because the consent text is currently identical.
+#   - Robotics/actuation beyond GPIO/serial (motors, PTZ camera control) folded
+#     into gpio-write / serial-device-write rather than enumerated per actuator;
+#     consent language is the same ("attached hardware may physically respond").
+#
+# NOTE ON min_transport: the value is the SMALLEST link class over which the
+# capability is usable AT ALL (a coordinate fits over LoRa; video-call needs
+# broadband). It is not a quality-of-service statement.
